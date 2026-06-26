@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내 마음의 신호등 - 감정 알아맞히기</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome (for icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Nanum Gothic', sans-serif;
+            background-color: #f0f7ff;
+        }
+        .title-font {
+            font-family: 'Gaegu', cursive;
+        }
+        .bubble-shadow {
+            box-shadow: 0 8px 0px #cbd5e1;
+        }
+        .bubble-shadow-active {
+            box-shadow: 0 2px 0px #cbd5e1;
+            transform: translateY(6px);
+        }
+        .btn-happy {
+            box-shadow: 0 6px 0px #d97706;
+        }
+        .btn-happy:active {
+            box-shadow: 0 2px 0px #d97706;
+            transform: translateY(4px);
+        }
+        .btn-fear {
+            box-shadow: 0 6px 0px #4d7c0f;
+        }
+        .btn-fear:active {
+            box-shadow: 0 2px 0px #4d7c0f;
+            transform: translateY(4px);
+        }
+        .btn-sad {
+            box-shadow: 0 6px 0px #1d4ed8;
+        }
+        .btn-sad:active {
+            box-shadow: 0 2px 0px #1d4ed8;
+            transform: translateY(4px);
+        }
+        .btn-angry {
+            box-shadow: 0 6px 0px #b91c1c;
+        }
+        .btn-angry:active {
+            box-shadow: 0 2px 0px #b91c1c;
+            transform: translateY(4px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white border-b-4 border-yellow-300 p-4 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-md mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="text-3xl">🚦</span>
+                <h1 class="title-font text-3xl font-bold text-blue-600 tracking-wide">내 마음의 신호등</h1>
+            </div>
+            <button id="reset-btn" class="bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-full text-xs font-bold transition-all border border-gray-300">
+                <i class="fa-solid fa-rotate-right mr-1"></i> 처음부터
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-md w-full mx-auto p-4 flex flex-col justify-center">
+        
+        <!-- Progress Bar and Score -->
+        <div class="mb-4 bg-white rounded-2xl p-4 border-2 border-blue-200 shadow-sm">
+            <div class="flex justify-between items-center text-sm font-bold text-gray-500 mb-2">
+                <span id="category-badge" class="px-3 py-1 rounded-full text-xs text-white bg-blue-500">카테고리</span>
+                <span id="progress-text">1 / 20</span>
+            </div>
+            <div class="w-full bg-gray-200 h-4 rounded-full overflow-hidden border border-gray-300">
+                <div id="progress-bar" class="bg-green-400 h-full transition-all duration-300" style="width: 5%;"></div>
+            </div>
+        </div>
+
+        <!-- Card Section -->
+        <div id="card-container" class="bg-white rounded-3xl p-6 border-4 border-blue-300 bubble-shadow transition-all duration-300 mb-6 flex-grow flex flex-col justify-between min-h-[350px]">
+            
+            <!-- Character / Icon Visual Area -->
+            <div class="flex justify-center mb-4">
+                <div id="status-emoji-wrapper" class="w-24 h-24 rounded-full bg-yellow-100 flex items-center justify-center border-4 border-yellow-200 text-5xl animate-bounce">
+                    🤔
+                </div>
+            </div>
+
+            <!-- Situation Text Box -->
+            <div class="bg-blue-50 rounded-2xl p-5 border-2 border-dashed border-blue-200 mb-6 relative">
+                <p id="situation-text" class="text-xl font-extrabold text-center text-gray-700 leading-relaxed break-keep">
+                    여기에 상황 질문글이 나타납니다.
+                </p>
+                <div class="flex justify-center mt-4">
+                    <button id="speak-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2 active:scale-95 transition-all shadow-md">
+                        <i class="fa-solid fa-volume-high"></i> 상황 소리내어 읽기
+                    </button>
+                </div>
+            </div>
+
+            <!-- Options Grid (2 Buttons) -->
+            <div class="grid grid-cols-2 gap-4">
+                <button id="option-a" class="py-4 px-3 rounded-2xl text-lg font-black text-white bg-amber-500 hover:bg-amber-600 btn-happy transition-all text-center flex flex-col items-center justify-center gap-1 min-h-[90px]">
+                    <span id="option-a-emoji" class="text-3xl">😊</span>
+                    <span id="option-a-text">행복해</span>
+                </button>
+                <button id="option-b" class="py-4 px-3 rounded-2xl text-lg font-black text-white bg-blue-600 hover:bg-blue-700 btn-sad transition-all text-center flex flex-col items-center justify-center gap-1 min-h-[90px]">
+                    <span id="option-b-emoji" class="text-3xl">😢</span>
+                    <span id="option-b-text">슬퍼</span>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Explanation Modal (Hidden by Default) -->
+        <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl p-6 max-w-sm w-full border-4 border-yellow-400 text-center shadow-2xl transform scale-95 transition-transform duration-300">
+                <div id="modal-icon" class="text-6xl mb-2">🎉</div>
+                <h3 id="modal-title" class="title-font text-3xl font-bold mb-1 text-green-500">정답이에요!</h3>
+                
+                <!-- NEW: 아주 크게 보여주는 정답 감정 카드 영역 -->
+                <div id="modal-emotion-card" class="my-4 py-5 px-4 rounded-2xl border-4 flex flex-col items-center justify-center gap-2 shadow-sm transition-all duration-300">
+                    <span id="modal-emotion-emoji" class="text-5xl animate-bounce">😊</span>
+                    <span id="modal-emotion-text" class="text-4xl font-black tracking-wide break-keep">행복해</span>
+                </div>
+
+                <p id="modal-desc" class="text-gray-600 font-bold mb-6 text-base break-keep">이 상황에서는 '기쁨'을 느끼는 것이 자연스러워요.</p>
+                <button id="modal-next-btn" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 rounded-2xl text-xl shadow-lg active:translate-y-1 transition-all">
+                    다음 문제로 <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Complete / Result Screen (Hidden by Default) -->
+        <div id="result-screen" class="hidden bg-white rounded-3xl p-6 border-4 border-green-400 bubble-shadow mb-6 text-center">
+            <span class="text-7xl block mb-4">🏆</span>
+            <h2 class="title-font text-4xl font-extrabold text-green-600 mb-2">대단해요! 모두 완료했어요</h2>
+            <p class="text-gray-600 font-bold mb-6">우리 친구는 감정의 신호등을 멋지게 통과했어요!</p>
+            
+            <!-- Category Performance -->
+            <div class="text-left space-y-3 mb-6 bg-green-50 p-4 rounded-2xl border-2 border-dashed border-green-200">
+                <h3 class="font-bold text-gray-700 text-sm mb-2 text-center"><i class="fa-solid fa-chart-simple mr-1"></i> 감정 공부 결과</h3>
+                
+                <div>
+                    <div class="flex justify-between text-xs font-bold text-gray-600 mb-1">
+                        <span>☀️ 행복 · 기쁨 영역</span>
+                        <span id="score-cat1">0/5</span>
+                    </div>
+                    <div class="w-full bg-gray-200 h-2.5 rounded-full overflow-hidden">
+                        <div id="bar-cat1" class="bg-amber-400 h-full" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs font-bold text-gray-600 mb-1">
+                        <span>👻 공포 · 불안 영역</span>
+                        <span id="score-cat2">0/5</span>
+                    </div>
+                    <div class="w-full bg-gray-200 h-2.5 rounded-full overflow-hidden">
+                        <div id="bar-cat2" class="bg-lime-500 h-full" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs font-bold text-gray-600 mb-1">
+                        <span>🌧️ 당황 · 슬픔 · 상처 · 상실 영역</span>
+                        <span id="score-cat3">0/5</span>
+                    </div>
+                    <div class="w-full bg-gray-200 h-2.5 rounded-full overflow-hidden">
+                        <div id="bar-cat3" class="bg-blue-500 h-full" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs font-bold text-gray-600 mb-1">
+                        <span>⚡ 분노 · 불쾌 영역</span>
+                        <span id="score-cat4">0/5</span>
+                    </div>
+                    <div class="w-full bg-gray-200 h-2.5 rounded-full overflow-hidden">
+                        <div id="bar-cat4" class="bg-red-500 h-full" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="restart-btn" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-2xl text-xl shadow-md active:translate-y-1 transition-all">
+                <i class="fa-solid fa-play mr-1"></i> 한 번 더 연습하기
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-100 p-3 border-t border-gray-300 text-center text-xs text-gray-500 font-medium">
+        특수교육 감정 지도용 교구 &copy; 2026 내 마음의 신호등
+    </footer>
+
+    <!-- Script for Game Logic -->
+    <script>
+        // 20 Questions Data Structure
+        const questions = [
+            // Category 1: 행복, 기쁨 (Happiness / Joy)
+            {
+                id: 1,
+                category: "행복 · 기쁨",
+                categoryId: 1,
+                situation: "놀이터에서 그네를 타고 바람을 맞으며 하늘 위로 높이 올라가고 있어.",
+                options: [
+                    { text: "행복하고 즐거워", isCorrect: true, emoji: "😄" },
+                    { text: "무섭고 화가 나", isCorrect: false, emoji: "😡" }
+                ],
+                explanation: "신나게 그네를 타면 가슴이 탁 트이고 기분이 좋아져요! 이 감정은 '행복하고 즐거워'라고 해요.",
+                emoji: "😄"
+            },
+            {
+                id: 2,
+                category: "행복 · 기쁨",
+                categoryId: 1,
+                situation: "받아쓰기 시험을 열심히 준비했는데, 오늘 100점을 받아 교실 벽에 내 시험지가 붙었어.",
+                options: [
+                    { text: "슬프고 눈물이 나", isCorrect: false, emoji: "😢" },
+                    { text: "뿌듯하고 기뻐", isCorrect: true, emoji: "😆" }
+                ],
+                explanation: "열심히 노력한 보람이 생겼을 때는 자신감이 차오르고 기분이 '뿌듯하고 기뻐'요.",
+                emoji: "✨"
+            },
+            {
+                id: 3,
+                category: "행복 · 기쁨",
+                categoryId: 1,
+                situation: "오늘 내가 제일 좋아하는 초콜릿 아이스크림을 엄마가 깜짝 선물로 사주셨어.",
+                options: [
+                    { text: "신나고 기분 좋아", isCorrect: true, emoji: "😋" },
+                    { text: "불안하고 걱정돼", isCorrect: false, emoji: "😟" }
+                ],
+                explanation: "좋아하는 음식을 깜짝 선물로 받으면 가슴이 두근거리고 참 '신나고 기분이 좋아'져요.",
+                emoji: "🍦"
+            },
+            {
+                id: 4,
+                category: "행복 · 기쁨",
+                categoryId: 1,
+                situation: "쉬는 시간에 친구들이 먼저 다가와서 \"나랑 같이 블록 놀이 할래?\" 하며 웃어주었어.",
+                options: [
+                    { text: "부끄럽고 화가 나", isCorrect: false, emoji: "😠" },
+                    { text: "반갑고 따뜻해", isCorrect: true, emoji: "🥰" }
+                ],
+                explanation: "친구들이 먼저 다정하게 놀자고 말을 건네 오면 마음이 '따뜻하고 반가운' 감정이 생겨요.",
+                emoji: "🤝"
+            },
+            {
+                id: 5,
+                category: "행복 · 기쁨",
+                categoryId: 1,
+                situation: "오랫동안 키우던 작은 화분에서 귀여운 연둣빛 새싹이 마침내 쏙 고개를 내밀었어.",
+                options: [
+                    { text: "신기하고 행복해", isCorrect: true, emoji: "🌱" },
+                    { text: "귀찮고 불쾌해", isCorrect: false, emoji: "😑" }
+                ],
+                explanation: "정성껏 기른 생명이 싹을 틔운 모습을 보면 신선한 기쁨과 '신기하고 행복한' 마음이 느껴져요.",
+                emoji: "🌱"
+            },
+
+            // Category 2: 공포, 불안 (Fear / Anxiety)
+            {
+                id: 6,
+                category: "공포 · 불안",
+                categoryId: 2,
+                situation: "갑자기 하늘이 컴컴해지더니 꽈르릉! 우당탕! 엄청나게 큰 천둥소리가 방 안 가득 울렸어.",
+                options: [
+                    { text: "무섭고 떨려", isCorrect: true, emoji: "😨" },
+                    { text: "신나고 짜릿해", isCorrect: false, emoji: "😎" }
+                ],
+                explanation: "예상치 못한 큰 소리와 어둠은 누구나 무서워할 수 있어요. 이건 '무섭고 떨리는' 감정이에요.",
+                emoji: "⚡"
+            },
+            {
+                id: 7,
+                category: "공포 · 불안",
+                categoryId: 2,
+                situation: "내일 친구들 앞에서 나의 일기를 큰 소리로 소리 내어 읽어 발표하는 차례야.",
+                options: [
+                    { text: "심장이 뛰고 불안해", isCorrect: true, emoji: "😰" },
+                    { text: "편안하고 졸려", isCorrect: false, emoji: "😴" }
+                ],
+                explanation: "많은 사람들 앞에 서기 전에는 가슴이 쿵쾅거리고 걱정되는 '불안한' 마음이 들 수 있어요.",
+                emoji: "🎤"
+            },
+            {
+                id: 8,
+                category: "공포 · 불안",
+                categoryId: 2,
+                situation: "엄마 손을 잡고 시장에 갔다가, 아주 잠깐 한눈을 판 사이에 엄마 모습이 보이지 않아.",
+                options: [
+                    { text: "기쁘고 자유로워", isCorrect: false, emoji: "🕺" },
+                    { text: "겁이 나고 무서워", isCorrect: true, emoji: "😭" }
+                ],
+                explanation: "의지할 수 있는 가족이 보이지 않을 때는 길을 잃을까 봐 아주 큰 '겁이 나고 무서운' 상태가 돼요.",
+                emoji: "🏬"
+            },
+            {
+                id: 9,
+                category: "공포 · 불안",
+                categoryId: 2,
+                situation: "어두운 밤에 불을 다 끄고 침대에 누웠는데, 창밖에 흔들리는 나무 그림자가 큰 괴물처럼 보여.",
+                options: [
+                    { text: "으스스하고 겁이 나", isCorrect: true, emoji: "👻" },
+                    { text: "상쾌하고 즐거워", isCorrect: false, emoji: "☀️" }
+                ],
+                explanation: "어둠 속에서 낯선 형태를 보았을 때 머릿속으로 걱정이 생기며 '으스스하고 겁이 나는' 마음이 생깁니다.",
+                emoji: "👤"
+            },
+            {
+                id: 10,
+                category: "공포 · 불안",
+                categoryId: 2,
+                situation: "치과 대기실 의자에 앉아 있는데 안쪽에서 위이이잉~ 이 가는 무서운 기계 소리가 들려.",
+                options: [
+                    { text: "가슴이 조마조마해", isCorrect: true, emoji: "😰" },
+                    { text: "재미있고 우스워", isCorrect: false, emoji: "😆" }
+                ],
+                explanation: "아플 것 같은 소리를 미리 들으면 긴장이 되면서 심장이 '조마조마하고 불안해'져요.",
+                emoji: "🏥"
+            },
+
+            // Category 3: 당황, 슬픔, 상처, 상실 (Embarrassment / Sadness / Hurt / Loss)
+            {
+                id: 11,
+                category: "당황 · 슬픔 · 상처 · 상실",
+                categoryId: 3,
+                situation: "아침에 학교에 도착해서 가방을 열었는데, 오늘 꼭 제출해야 하는 숙제 공책을 집에 두고 왔어.",
+                options: [
+                    { text: "어찌할 바 모르게 당황스러워", isCorrect: true, emoji: "😳" },
+                    { text: "속이 시원하고 상쾌해", isCorrect: false, emoji: "🍃" }
+                ],
+                explanation: "계획에 없던 실수를 발견했을 때 머릿속이 하얘지며 '어찌할 바 모르게 당황스러운' 감정이 들어요.",
+                emoji: "🎒"
+            },
+            {
+                id: 12,
+                category: "당황 · 슬픔 · 상처 · 상실",
+                categoryId: 3,
+                situation: "우리 집에서 아기 때부터 오랫동안 정성껏 키우던 소중한 햄스터가 오늘 아침에 하늘나라로 떠났어.",
+                options: [
+                    { text: "화가 나고 소리 지르고 싶어", isCorrect: false, emoji: "😤" },
+                    { text: "슬프고 눈물이 멈추지 않아", isCorrect: true, emoji: "😭" }
+                ],
+                explanation: "사랑하는 반려동물이나 소중한 대상을 잃어 다시 볼 수 없게 되면 깊은 슬픔과 '눈물이 나는 상실감'을 겪어요.",
+                emoji: "🐹"
+            },
+            {
+                id: 13,
+                category: "당황 · 슬픔 · 상처 · 상실",
+                categoryId: 3,
+                situation: "체육관에서 달리기를 하다가 발이 꼬여서 많은 친구들 앞에서 쿠당탕 크게 넘어졌어.",
+                options: [
+                    { text: "부끄럽고 당황스러워", isCorrect: true, emoji: "😳" },
+                    { text: "자랑스럽고 든든해", isCorrect: false, emoji: "🦁" }
+                ],
+                explanation: "실수하는 모습을 다른 사람들에게 보여주었을 때는 얼굴이 화끈거리며 '부끄럽고 당황스러운' 감정이 들 수 있습니다.",
+                emoji: "🏃"
+            },
+            {
+                id: 14,
+                category: "당황 · 슬픔 · 상처 · 상실",
+                categoryId: 3,
+                situation: "내가 좋아하는 친구가 나를 보고 \"너는 뚱뚱해서 나랑 같이 안 놀 거야\"라며 밉게 말했어.",
+                options: [
+                    { text: "마음이 아프고 상처를 받아", isCorrect: true, emoji: "💔" },
+                    { text: "마음이 편안하고 고마워", isCorrect: false, emoji: "🙏" }
+                ],
+                explanation: "누군가 나를 놀리거나 아프게 하는 말을 하면 마음에 커다란 구멍이 뚫린 듯 '마음이 아프고 상처를 받는' 감정이 들어요.",
+                emoji: "💔"
+            },
+            {
+                id: 15,
+                category: "당황 · 슬픔 · 상처 · 상실",
+                categoryId: 3,
+                situation: "가족들과 재미있게 보던 텔레비전 만화 주인공이 친구와 헤어지며 우는 마지막 장면이 나와.",
+                options: [
+                    { text: "마음이 아련하고 슬퍼", isCorrect: true, emoji: "😢" },
+                    { text: "어지럽고 지루해", isCorrect: false, emoji: "🥱" }
+                ],
+                explanation: "만화나 책 속의 안타까운 상황에 깊이 몰입하면 주인공처럼 '마음이 아련하고 슬픈' 감정이 생길 수 있어요.",
+                emoji: "📺"
+            },
+
+            // Category 4: 분노, 불쾌 (Anger / Displeasure)
+            {
+                id: 16,
+                category: "분노 · 불쾌",
+                categoryId: 4,
+                situation: "미술 시간에 예쁘게 완성한 그림을 책상 위에 뒀는데, 옆 사람이 음료수를 쏟아 축축하게 젖고 망가졌어.",
+                options: [
+                    { text: "화가 나고 억울해", isCorrect: true, emoji: "😡" },
+                    { text: "즐겁고 안심이 돼", isCorrect: false, emoji: "😌" }
+                ],
+                explanation: "열심히 노력해서 만든 결과물을 다른 사람의 실수로 망치게 되었을 때는 마음이 쿵쾅거리며 '화가 나고 억울해'요.",
+                emoji: "🎨"
+            },
+            {
+                id: 17,
+                category: "분노 · 불쾌",
+                categoryId: 4,
+                situation: "동생이 내가 허락하지도 않았는데 내 방 서랍을 열어 소중한 일기장을 마음대로 읽고 있어.",
+                options: [
+                    { text: "부끄럽고 미안해", isCorrect: false, emoji: "😞" },
+                    { text: "잔뜩 화가 나고 속상해", isCorrect: true, emoji: "😤" }
+                ],
+                explanation: "나의 소중한 사생활과 규칙을 다른 사람이 마음대로 침범하면 울컥하며 '잔뜩 화가 나고 속상한' 마음이 일어납니다.",
+                emoji: "📕"
+            },
+            {
+                id: 18,
+                category: "분노 · 불쾌",
+                categoryId: 4,
+                situation: "급식 시간에 뒤에서 친구가 장난을 치다가 나를 세게 미는 바람에 옷에 국물이 튀었어.",
+                options: [
+                    { text: "불쾌하고 화가 나", isCorrect: true, emoji: "😡" },
+                    { text: "고맙고 다행이야", isCorrect: false, emoji: "😇" }
+                ],
+                explanation: "나에게 피해를 주는 거친 장난을 당하면 불쾌감이 솟아오르고 이내 마음속에서 '불쾌하고 화가 나는' 감정이 들어요.",
+                emoji: "🍜"
+            },
+            {
+                id: 19,
+                category: "분노 · 불쾌",
+                categoryId: 4,
+                situation: "친구가 내가 하지도 않은 나쁜 짓을 내가 했다고 다른 친구들에게 거짓말을 퍼트렸어.",
+                options: [
+                    { text: "억울하고 분노가 치밀어", isCorrect: true, emoji: "😫" },
+                    { text: "차분하고 편안해", isCorrect: false, emoji: "🧘" }
+                ],
+                explanation: "사실이 아닌 거짓말 때문에 오해를 받아 피해를 입을 때, 억장이 무너지고 '억울하고 분노가 치미는' 감정이 듭니다.",
+                emoji: "🗣️"
+            },
+            {
+                id: 20,
+                category: "분노 · 불쾌",
+                categoryId: 4,
+                situation: "길을 걸어가고 있는데 갑자기 바람을 타고 담배 연기와 고약한 냄새가 내 코 안으로 훅 들어왔어.",
+                options: [
+                    { text: "기분 좋고 싱그러워", isCorrect: false, emoji: "🌺" },
+                    { text: "눈살이 찌푸려지고 불쾌해", isCorrect: true, emoji: "🤢" }
+                ],
+                explanation: "몸을 아프게 하거나 냄새나는 불쾌한 공기를 마시면, 몸과 마음이 바로 '눈살을 찌푸리며 불쾌해'집니다.",
+                emoji: "🤢"
+            }
+        ];
+
+        // App States
+        let currentIndex = 0;
+        let scoreCard = {
+            1: 0, // 행복 기쁨
+            2: 0, // 공포 불안
+            3: 0, // 당황 슬픔
+            4: 0  // 분노 불쾌
+        };
+
+        // DOM elements
+        const progressText = document.getElementById("progress-text");
+        const progressBar = document.getElementById("progress-bar");
+        const categoryBadge = document.getElementById("category-badge");
+        const situationText = document.getElementById("situation-text");
+        const optionABtn = document.getElementById("option-a");
+        const optionBBtn = document.getElementById("option-b");
+        const optionAText = document.getElementById("option-a-text");
+        const optionBText = document.getElementById("option-b-text");
+        const optionAEmoji = document.getElementById("option-a-emoji");
+        const optionBEmoji = document.getElementById("option-b-emoji");
+        const speakBtn = document.getElementById("speak-btn");
+        const statusEmojiWrapper = document.getElementById("status-emoji-wrapper");
+
+        // Modal elements
+        const feedbackModal = document.getElementById("feedback-modal");
+        const modalIcon = document.getElementById("modal-icon");
+        const modalTitle = document.getElementById("modal-title");
+        const modalDesc = document.getElementById("modal-desc");
+        const modalNextBtn = document.getElementById("modal-next-btn");
+
+        // NEW: Modal Emotion Card elements
+        const modalEmotionCard = document.getElementById("modal-emotion-card");
+        const modalEmotionEmoji = document.getElementById("modal-emotion-emoji");
+        const modalEmotionText = document.getElementById("modal-emotion-text");
+
+        // System/Result Screen elements
+        const cardContainer = document.getElementById("card-container");
+        const resultScreen = document.getElementById("result-screen");
+        const resetBtn = document.getElementById("reset-btn");
+        const restartBtn = document.getElementById("restart-btn");
+
+        // Category Color Themes
+        const themeConfig = {
+            1: { badge: 'bg-amber-400', border: 'border-amber-300 animate-pulse', emoji: '😊' },
+            2: { badge: 'bg-lime-500', border: 'border-lime-300 animate-pulse', emoji: '😨' },
+            3: { badge: 'bg-blue-500', border: 'border-blue-300 animate-pulse', emoji: '😢' },
+            4: { badge: 'bg-red-500', border: 'border-red-300 animate-pulse', emoji: '😡' }
+        };
+
+        // Emotion-Card Theme Colors for Modal
+        const emotionCardThemes = {
+            1: { bg: 'bg-amber-100', border: 'border-amber-400', text: 'text-amber-900' },
+            2: { bg: 'bg-lime-100', border: 'border-lime-400', text: 'text-lime-900' },
+            3: { bg: 'bg-blue-100', border: 'border-blue-400', text: 'text-blue-900' },
+            4: { bg: 'bg-red-100', border: 'border-red-400', text: 'text-red-900' }
+        };
+
+        // Initialize / Render Card
+        function renderCard() {
+            if (currentIndex >= questions.length) {
+                showFinalResults();
+                return;
+            }
+
+            // Reset layouts
+            cardContainer.classList.remove("hidden");
+            resultScreen.classList.add("hidden");
+
+            const q = questions[currentIndex];
+            
+            // Progress Bar & Counter
+            progressText.innerText = `${currentIndex + 1} / ${questions.length}`;
+            const percentage = ((currentIndex + 1) / questions.length) * 100;
+            progressBar.style.width = `${percentage}%`;
+
+            // Category Theme Matching
+            const theme = themeConfig[q.categoryId];
+            categoryBadge.className = `px-3 py-1 rounded-full text-xs text-white font-bold ${theme.badge}`;
+            categoryBadge.innerText = q.category;
+
+            // Header Emoji Animation change
+            statusEmojiWrapper.innerText = theme.emoji;
+            statusEmojiWrapper.className = `w-24 h-24 rounded-full bg-white flex items-center justify-center border-4 ${theme.border} text-5xl transition-all duration-300`;
+
+            // Text
+            situationText.innerText = q.situation;
+
+            // Options mapping
+            const optA = q.options[0];
+            const optB = q.options[1];
+
+            optionAText.innerText = optA.text;
+            optionAEmoji.innerText = optA.emoji;
+            optionABtn.onclick = () => handleChoice(optA, q);
+
+            optionBText.innerText = optB.text;
+            optionBEmoji.innerText = optB.emoji;
+            optionBBtn.onclick = () => handleChoice(optB, q);
+        }
+
+        // TTS (Text to Speech) trigger
+        function speakSituation(text, onEndCallback = null) {
+            // Cancel ongoing Speech
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = "ko-KR";
+            utterance.rate = 0.9; // Slightly slower for clearer hearing
+            utterance.pitch = 1.15; // Bright, pleasant tone
+            if (onEndCallback) {
+                utterance.onend = onEndCallback;
+            }
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Speak Button Click Handler
+        speakBtn.addEventListener("click", () => {
+            const currentText = questions[currentIndex].situation;
+            speakSituation(currentText);
+        });
+
+        // Answer Handle logic
+        function handleChoice(selectedOption, currentQuestion) {
+            feedbackModal.classList.remove("hidden");
+            feedbackModal.querySelector('.max-w-sm').classList.add('scale-100');
+
+            const correctOption = currentQuestion.options.find(o => o.isCorrect);
+
+            // 1. Setup the Big Emotion Card dynamically
+            modalEmotionText.innerText = correctOption.text;
+            modalEmotionEmoji.innerText = correctOption.emoji || currentQuestion.emoji;
+            
+            // Apply category-based color theme to the Big Emotion Card
+            const cardTheme = emotionCardThemes[currentQuestion.categoryId];
+            modalEmotionCard.className = `my-4 py-5 px-4 rounded-2xl border-4 ${cardTheme.bg} ${cardTheme.border} ${cardTheme.text} flex flex-col items-center justify-center gap-2 shadow-md animate-bounce`;
+
+            if (selectedOption.isCorrect) {
+                // Play simple success sound first
+                playSuccessChime();
+                
+                modalIcon.innerText = "🎉";
+                modalTitle.innerText = "정답이에요!";
+                modalTitle.className = "title-font text-3xl font-bold mb-1 text-green-500";
+                modalDesc.innerText = `이 상황에서는 '${correctOption.text}' 느끼는 것이 자연스러워요. 아주 잘했어요!`;
+                
+                // Speak correct emotion first clearly, then additional praise
+                setTimeout(() => {
+                    speakSituation(`${correctOption.text}! 참 잘했어요!`);
+                }, 300);
+
+                // Add Score
+                scoreCard[currentQuestion.categoryId] += 1;
+            } else {
+                // Play gentle fail sound first
+                playFailChime();
+                
+                modalIcon.innerText = "💡";
+                modalTitle.innerText = "다시 알아볼까요?";
+                modalTitle.className = "title-font text-3xl font-bold mb-1 text-amber-500";
+                modalDesc.innerText = `이 상황에 어울리는 감정은 '${correctOption.text}' 이에요. 우리 계속 연습해봐요!`;
+                
+                // Speak correct emotion for teaching/correction
+                setTimeout(() => {
+                    speakSituation(`어울리는 감정은, ${correctOption.text} 이에요. 다시 함께 연습해봐요.`);
+                }, 300);
+            }
+        }
+
+        // Synthesized Sounds (AudioContext)
+        function playSuccessChime() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Node setup
+                const osc1 = ctx.createOscillator();
+                const osc2 = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc1.connect(gain);
+                osc2.connect(gain);
+                gain.connect(ctx.destination);
+                
+                osc1.type = "triangle";
+                osc2.type = "sine";
+                
+                // Clear and cheerful ding-dong chime
+                const now = ctx.currentTime;
+                osc1.frequency.setValueAtTime(523.25, now); // C5
+                osc1.frequency.setValueAtTime(659.25, now + 0.12); // E5
+                osc2.frequency.setValueAtTime(783.99, now + 0.12); // G5 (Harmony)
+                osc1.frequency.setValueAtTime(1046.50, now + 0.24); // C6
+                
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.15, now + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + 0.6);
+                osc2.stop(now + 0.6);
+            } catch (e) {
+                console.log("Audio not supported");
+            }
+        }
+
+        function playFailChime() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                
+                osc.type = "sine";
+                
+                // Mild, non-punitive guidance double-beep (C4 -> A3)
+                const now = ctx.currentTime;
+                osc.frequency.setValueAtTime(329.63, now); // E4
+                osc.frequency.setValueAtTime(293.66, now + 0.15); // D4
+                
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.12, now + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } catch (e) {
+                console.log("Audio not supported");
+            }
+        }
+
+        // Next Question trigger
+        modalNextBtn.addEventListener("click", () => {
+            feedbackModal.classList.add("hidden");
+            window.speechSynthesis.cancel(); // Stop modal text speech
+            currentIndex++;
+            renderCard();
+        });
+
+        // Show Final Score
+        function showFinalResults() {
+            cardContainer.classList.add("hidden");
+            resultScreen.classList.remove("hidden");
+
+            // Category wise updates
+            const updateCatScore = (id, elText, elBar) => {
+                const count = scoreCard[id];
+                const percentage = (count / 5) * 100;
+                document.getElementById(elText).innerText = `${count} / 5개 정답!`;
+                document.getElementById(elBar).style.width = `${percentage}%`;
+            };
+
+            updateCatScore(1, "score-cat1", "bar-cat1");
+            updateCatScore(2, "score-cat2", "bar-cat2");
+            updateCatScore(3, "score-cat3", "bar-cat3");
+            updateCatScore(4, "score-cat4", "bar-cat4");
+
+            // Final cheer voice
+            speakSituation("우와! 모든 감정 공부를 완료했어요! 참 훌륭해요!");
+        }
+
+        // Restart & Reset Handler
+        function resetApp() {
+            window.speechSynthesis.cancel();
+            currentIndex = 0;
+            scoreCard = { 1: 0, 2: 0, 3: 0, 4: 0 };
+            renderCard();
+        }
+
+        resetBtn.addEventListener("click", () => {
+            if (confirm("처음 문제부터 다시 시작할까요?")) {
+                resetApp();
+            }
+        });
+
+        restartBtn.addEventListener("click", () => {
+            resetApp();
+        });
+
+        // Initial launch
+        window.onload = () => {
+            renderCard();
+        };
+    </script>
+</body>
+</html>
